@@ -19,6 +19,13 @@ EOT
     region                        = optional(string)
     service_json                  = optional(string)
   }))
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.pinpoint_gcm_channels : (
+        v.default_authentication_method == null || (contains(["KEY", "TOKEN"], v.default_authentication_method))
+      )
+    ])
+    error_message = "must be one of: \"KEY\", \"TOKEN\""
+  }
 }
 
